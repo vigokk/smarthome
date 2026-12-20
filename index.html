@@ -188,6 +188,18 @@
     }
     .np-chip:hover { border-color: var(--cyan); color: #fff; }
     .np-chip.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.18); color: var(--cyan); font-weight: 600; }
+    .np-suggest {
+      display: none; flex-direction: column; gap: 2px; padding: 6px;
+      background: rgba(7, 9, 14, 0.94); border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .np-sug-item {
+      display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+      padding: 9px 11px; border: none; border-radius: 9px; background: transparent;
+      color: #e2e8f0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .np-sug-item:hover { background: rgba(34, 211, 238, 0.14); color: var(--cyan); }
     .np-card.np-playing {
       border-color: rgba(34, 211, 238, 0.36);
       box-shadow: 0 14px 36px rgba(34, 211, 238, 0.12);
@@ -582,9 +594,10 @@
         </div>
       </div>
       <form class="np-search-form" onsubmit="searchPlaySong(event)">
-        <input id="npSearchInput" class="np-search-inp" type="search" placeholder="Cari lagu di YouTube (contoh: Cinnamon Girl)..." autocomplete="off">
+        <input id="npSearchInput" class="np-search-inp" type="search" placeholder="Cari lagu di YouTube (contoh: Cinnamon Girl)..." autocomplete="off" oninput="onNpType(this.value)">
         <button type="submit" id="npSearchBtn" class="np-search-btn">🔍 Putar</button>
       </form>
+      <div class="np-suggest" id="npSuggest"></div>
       <div class="np-results" id="npResults" style="display:none"></div>
     </div>
 
@@ -933,12 +946,60 @@
       } catch (e) {}
     }
 
+    let npSugTimer = null;
+    let npSugSeq = 0;
+
+    function hideNpSuggest() {
+      const box = document.getElementById('npSuggest');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    }
+
+    function onNpType(val) {
+      clearTimeout(npSugTimer);
+      const q = (val || '').trim();
+      if (q.length < 2) { hideNpSuggest(); return; }
+      const mySeq = ++npSugSeq;
+      npSugTimer = setTimeout(async () => {
+        try {
+          const r = await authFetch(API + '/api/pc-media/suggest?q=' + encodeURIComponent(q));
+          if (!r.ok || mySeq !== npSugSeq) return;
+          const d = await r.json();
+          if (mySeq !== npSugSeq) return;
+          const box = document.getElementById('npSuggest');
+          box.innerHTML = '';
+          const list = d.suggestions || [];
+          if (!list.length) { box.style.display = 'none'; return; }
+          list.forEach((s) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'np-sug-item';
+            b.textContent = '🔍 ' + s;
+            b.onclick = () => {
+              document.getElementById('npSearchInput').value = s;
+              hideNpSuggest();
+              runSongSearch(s);
+            };
+            box.appendChild(b);
+          });
+          box.style.display = 'flex';
+        } catch (e) {}
+      }, 280);
+    }
+
+    document.addEventListener('click', (e) => {
+      const card = document.getElementById('npCard');
+      if (card && !card.contains(e.target)) hideNpSuggest();
+    });
+
     async function searchPlaySong(e) {
       e.preventDefault();
-      const inp = document.getElementById('npSearchInput');
+      hideNpSuggest();
+      const q = document.getElementById('npSearchInput').value.trim();
+      if (q) await runSongSearch(q);
+    }
+
+    async function runSongSearch(q) {
       const btn = document.getElementById('npSearchBtn');
-      const q = inp.value.trim();
-      if (!q) return;
       btn.disabled = true;
       btn.textContent = '⏳ Cari...';
       try {
