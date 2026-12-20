@@ -150,7 +150,7 @@
 
     /* Now Playing Media Player */
     .np-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      display: flex; flex-direction: column; gap: 12px;
       background: linear-gradient(135deg, rgba(13, 17, 26, 0.88), rgba(7, 9, 14, 0.92));
       -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-left: 3px solid rgba(34, 211, 238, 0.45);
@@ -159,6 +159,35 @@
       transition: border-color 0.3s, box-shadow 0.3s;
       animation: cardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
     }
+    .np-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .np-search-form {
+      display: flex; gap: 8px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .np-search-inp {
+      flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1); background: var(--panel-inner);
+      color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .np-search-inp:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16); }
+    .np-search-btn {
+      padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(34, 211, 238, 0.42);
+      background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+      font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: background 0.2s, transform 0.15s;
+    }
+    .np-search-btn:hover { background: rgba(34, 211, 238, 0.26); }
+    .np-search-btn:active { transform: scale(0.96); }
+    .np-search-btn:disabled { opacity: 0.6; cursor: wait; }
+    .np-results { display: flex; flex-wrap: wrap; gap: 7px; }
+    .np-chip {
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--panel-inner); color: #cbd5e1; font-size: 11.5px; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    .np-chip:hover { border-color: var(--cyan); color: #fff; }
+    .np-chip.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.18); color: var(--cyan); font-weight: 600; }
     .np-card.np-playing {
       border-color: rgba(34, 211, 238, 0.36);
       box-shadow: 0 14px 36px rgba(34, 211, 238, 0.12);
@@ -435,7 +464,9 @@
       .sh-scene-btn { padding: 12px; }
       .sh-grid { grid-template-columns: 1fr; gap: 15px; }
       .sh-card { padding: 18px; border-radius: 20px; }
-      .np-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 16px; }
+      .np-card { padding: 14px 16px; }
+      .np-main { flex-direction: column; align-items: stretch; gap: 12px; }
+      .np-search-inp { font-size: 16px; }
       .np-art { width: 46px; height: 46px; }
       .np-title { font-size: 14px; }
       .np-controls { width: 100%; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -532,22 +563,29 @@
 
     <div class="sh-section-label">Now Playing di PC (YouTube / Media)</div>
     <div class="np-card" id="npCard">
-      <div class="np-left">
-        <div class="np-art">
-          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+      <div class="np-main">
+        <div class="np-left">
+          <div class="np-art">
+            <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          </div>
+          <div class="np-info">
+            <div class="np-title" id="npTitle">Memuat lagu di PC...</div>
+            <div class="np-artist" id="npArtist">Menunggu media aktif</div>
+            <div class="np-next" id="npNext">Up Next: Autoplay Mix • Algoritma YouTube PC</div>
+          </div>
         </div>
-        <div class="np-info">
-          <div class="np-title" id="npTitle">Memuat lagu di PC...</div>
-          <div class="np-artist" id="npArtist">Menunggu media aktif</div>
-          <div class="np-next" id="npNext">Up Next: Autoplay Mix • Algoritma YouTube PC</div>
+        <div class="np-controls">
+          <button class="np-btn" onclick="pcMedia('media_prev')" title="Previous">⏮</button>
+          <button class="np-btn play" id="npPlayBtn" onclick="pcMedia('media_playpause')" title="Play / Pause">⏯</button>
+          <button class="np-btn" onclick="pcMedia('media_next')" title="Next">⏭</button>
+          <button class="np-btn-mix" onclick="pcMedia('focus_music')">🎵 YouTube Mix</button>
         </div>
       </div>
-      <div class="np-controls">
-        <button class="np-btn" onclick="pcMedia('media_prev')" title="Previous">⏮</button>
-        <button class="np-btn play" id="npPlayBtn" onclick="pcMedia('media_playpause')" title="Play / Pause">⏯</button>
-        <button class="np-btn" onclick="pcMedia('media_next')" title="Next">⏭</button>
-        <button class="np-btn-mix" onclick="pcMedia('focus_music')">🎵 YouTube Mix</button>
-      </div>
+      <form class="np-search-form" onsubmit="searchPlaySong(event)">
+        <input id="npSearchInput" class="np-search-inp" type="search" placeholder="Cari lagu di YouTube (contoh: Cinnamon Girl)..." autocomplete="off">
+        <button type="submit" id="npSearchBtn" class="np-search-btn">🔍 Putar</button>
+      </form>
+      <div class="np-results" id="npResults" style="display:none"></div>
     </div>
 
     <div class="sh-grid">
@@ -864,6 +902,66 @@
         await authFetch(API + '/api/action?cmd=' + encodeURIComponent(cmd), { method: 'POST' });
         setTimeout(pollMedia, 1600);
       } catch (e) {}
+    }
+
+    function renderNpResults(results, activeId) {
+      const box = document.getElementById('npResults');
+      box.innerHTML = '';
+      if (!results || !results.length) { box.style.display = 'none'; return; }
+      results.forEach((v) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'np-chip' + (v.videoId === activeId ? ' active' : '');
+        b.textContent = (v.videoId === activeId ? '▶ ' : '') + v.title;
+        b.title = v.title;
+        b.onclick = () => playYtId(v.videoId, v.title, results);
+        box.appendChild(b);
+      });
+      box.style.display = 'flex';
+    }
+
+    async function playYtId(videoId, title, results) {
+      try {
+        if (results) renderNpResults(results, videoId);
+        document.getElementById('npArtist').textContent = 'Memutar di PC: ' + (title || videoId);
+        await authFetch(API + '/api/pc-media/play', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoId, q: title })
+        });
+        setTimeout(pollMedia, 2500);
+      } catch (e) {}
+    }
+
+    async function searchPlaySong(e) {
+      e.preventDefault();
+      const inp = document.getElementById('npSearchInput');
+      const btn = document.getElementById('npSearchBtn');
+      const q = inp.value.trim();
+      if (!q) return;
+      btn.disabled = true;
+      btn.textContent = '⏳ Cari...';
+      try {
+        const r = await authFetch(API + '/api/pc-media/play', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ q })
+        });
+        const d = await r.json();
+        if (d.played) {
+          document.getElementById('npTitle').textContent = d.played.title;
+          document.getElementById('npArtist').textContent = d.ok ? 'Memutar YouTube Mix di PC...' : (d.error || 'PC offline');
+          renderNpResults(d.results || [d.played], d.played.videoId);
+          setTimeout(pollMedia, 2800);
+        } else {
+          document.getElementById('npArtist').textContent = d.error || 'Lagu tidak ditemukan.';
+        }
+      } catch (err) {
+        document.getElementById('npArtist').textContent = 'Gagal menghubungi server STB.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Putar';
+      }
     }
 
     function setScene(s) {
