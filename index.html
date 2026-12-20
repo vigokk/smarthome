@@ -160,6 +160,23 @@
       animation: cardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
     }
     .np-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .np-vol-row {
+      display: flex; align-items: center; gap: 10px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .np-mute-btn {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: var(--panel-inner);
+      color: var(--text); font-size: 15px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .np-mute-btn:hover { border-color: var(--cyan); }
+    .np-mute-btn.muted { border-color: rgba(251, 113, 133, 0.5); color: var(--rose); background: rgba(251, 113, 133, 0.12); }
+    .np-vol-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+      color: var(--cyan); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums;
+    }
     .np-search-form {
       display: flex; gap: 8px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
@@ -593,6 +610,11 @@
           <button class="np-btn-mix" onclick="pcMedia('focus_music')">🎵 YouTube Mix</button>
         </div>
       </div>
+      <div class="np-vol-row">
+        <button type="button" class="np-mute-btn" id="npMuteBtn" onclick="togglePcMute()" title="Mute / Unmute PC">🔊</button>
+        <input type="range" class="sh-slider" id="npVolSlider" min="0" max="100" value="50" oninput="onPcVolInput(this.value)" aria-label="Volume PC">
+        <span class="np-vol-val" id="npVolVal">50%</span>
+      </div>
       <form class="np-search-form" onsubmit="searchPlaySong(event)">
         <input id="npSearchInput" class="np-search-inp" type="search" placeholder="Cari lagu di YouTube (contoh: Cinnamon Girl)..." autocomplete="off" oninput="onNpType(this.value)">
         <button type="submit" id="npSearchBtn" class="np-search-btn">🔍 Cari</button>
@@ -907,6 +929,59 @@
           ? ((m.artist || 'YouTube') + ' • ' + (m.app || 'PC') + ' (' + m.status + ')')
           : 'Klik YouTube Mix atau Fokus Kerja untuk mulai';
         document.getElementById('npPlayBtn').textContent = playing ? '⏸' : '▶';
+        if (typeof m.volume === 'number' && Date.now() > pcVolHoldUntil) {
+          applyPcVolUi(m.volume, !!m.muted);
+        }
+      } catch (e) {}
+    }
+
+    let pcVolTimer = null;
+    let pcVolHoldUntil = 0;
+
+    function applyPcVolUi(vol, muted) {
+      const s = document.getElementById('npVolSlider');
+      const v = document.getElementById('npVolVal');
+      const b = document.getElementById('npMuteBtn');
+      if (s) s.value = vol;
+      if (v) v.textContent = muted ? 'MUTE' : (vol + '%');
+      if (b) {
+        b.textContent = muted || vol === 0 ? '🔇' : (vol < 40 ? '🔉' : '🔊');
+        b.className = 'np-mute-btn' + (muted ? ' muted' : '');
+      }
+    }
+
+    function onPcVolInput(val) {
+      const vol = Number(val);
+      pcVolHoldUntil = Date.now() + 2500;
+      applyPcVolUi(vol, false);
+      clearTimeout(pcVolTimer);
+      pcVolTimer = setTimeout(async () => {
+        try {
+          const r = await authFetch(API + '/api/pc-media/volume', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ volume: vol })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (typeof d.volume === 'number') applyPcVolUi(d.volume, !!d.muted);
+          }
+        } catch (e) {}
+      }, 180);
+    }
+
+    async function togglePcMute() {
+      pcVolHoldUntil = Date.now() + 2500;
+      try {
+        const r = await authFetch(API + '/api/pc-media/volume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mute: true })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (typeof d.volume === 'number') applyPcVolUi(d.volume, !!d.muted);
+        }
       } catch (e) {}
     }
 
