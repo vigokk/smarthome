@@ -595,7 +595,7 @@
       </div>
       <form class="np-search-form" onsubmit="searchPlaySong(event)">
         <input id="npSearchInput" class="np-search-inp" type="search" placeholder="Cari lagu di YouTube (contoh: Cinnamon Girl)..." autocomplete="off" oninput="onNpType(this.value)">
-        <button type="submit" id="npSearchBtn" class="np-search-btn">🔍 Putar</button>
+        <button type="submit" id="npSearchBtn" class="np-search-btn">🔍 Cari</button>
       </form>
       <div class="np-suggest" id="npSuggest"></div>
       <div class="np-results" id="npResults" style="display:none"></div>
@@ -1003,25 +1003,19 @@
       btn.disabled = true;
       btn.textContent = '⏳ Cari...';
       try {
-        const r = await authFetch(API + '/api/pc-media/play', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ q })
-        });
+        const r = await authFetch(API + '/api/pc-media/search?q=' + encodeURIComponent(q));
         const d = await r.json();
-        if (d.played) {
-          document.getElementById('npTitle').textContent = d.played.title;
-          document.getElementById('npArtist').textContent = d.ok ? 'Memutar YouTube Mix di PC...' : (d.error || 'PC offline');
-          renderNpResults(d.results || [d.played], d.played.videoId);
-          setTimeout(pollMedia, 2800);
+        if (d.results && d.results.length) {
+          renderNpResults(d.results, '');
         } else {
+          renderNpResults([], '');
           document.getElementById('npArtist').textContent = d.error || 'Lagu tidak ditemukan.';
         }
       } catch (err) {
         document.getElementById('npArtist').textContent = 'Gagal menghubungi server STB.';
       } finally {
         btn.disabled = false;
-        btn.textContent = '🔍 Putar';
+        btn.textContent = '🔍 Cari';
       }
     }
 
