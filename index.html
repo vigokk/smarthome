@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Smart Kamar Hub • Bardi &amp; ESP32</title>
+  <title>Smart Kamar Hub • Philips &amp; ESP32</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -559,7 +559,7 @@
         <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
         <div class="sh-title">
           <h1>Smart Kamar <span class="accent">Hub</span></h1>
-          <p>BARDI SMART LIGHT &bull; ESP32 CONTROLLER &bull; STB X1 LITE</p>
+          <p>PHILIPS SMART LIGHT &bull; ESP32 CONTROLLER &bull; STB X1 LITE</p>
         </div>
       </div>
       <div class="sh-nav">
@@ -574,7 +574,7 @@
     <div class="sh-scenes">
       <button class="sh-scene-btn" id="sc_focus" onclick="setScene('focus')">
         <span class="sh-scene-icon">💻</span>
-        <div class="sh-scene-text"><strong>Fokus Kerja</strong><span>Putih 100% + Kipas</span></div>
+        <div class="sh-scene-text"><strong>Fokus Kerja</strong><span>Putih 100% + AC</span></div>
       </button>
       <button class="sh-scene-btn active" id="sc_relax" onclick="setScene('relax')">
         <span class="sh-scene-icon">🌅</span>
@@ -586,7 +586,7 @@
       </button>
       <button class="sh-scene-btn" id="sc_sleep" onclick="setScene('sleep')">
         <span class="sh-scene-icon">🌙</span>
-        <div class="sh-scene-text"><strong>Mode Tidur</strong><span>Lampu OFF, Kipas ON</span></div>
+        <div class="sh-scene-text"><strong>Mode Tidur</strong><span>Lampu OFF, AC ON</span></div>
       </button>
     </div>
 
@@ -629,7 +629,7 @@
           <div class="sh-card-title">
             <div class="sh-icon-box lamp-icon">💡</div>
             <div>
-              <h3>Lampu Utama Bardi</h3>
+              <h3>Lampu Philips</h3>
               <small id="bardiSub">Menyala • 80% • Warm White</small>
             </div>
           </div>
@@ -671,8 +671,8 @@
         </div>
         <div class="sh-relay-grid">
           <div class="sh-tile" id="tile1" onclick="toggleRelay(1)">
-            <div class="sh-tile-top"><span>🌀</span><span class="sh-tile-badge" id="bdg1">OFF</span></div>
-            <div class="sh-tile-name">Kipas / Exhaust</div>
+            <div class="sh-tile-top"><span>❄️</span><span class="sh-tile-badge" id="bdg1">OFF</span></div>
+            <div class="sh-tile-name">AC</div>
           </div>
           <div class="sh-tile" id="tile2" onclick="toggleRelay(2)">
             <div class="sh-tile-top"><span>🖥️</span><span class="sh-tile-badge" id="bdg2">OFF</span></div>
